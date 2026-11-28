@@ -1,0 +1,66 @@
+# Blueprint de Render: crea el servicio web a partir del Dockerfile.
+# Las variables con "sync: false" se piden en el panel de Render al crear
+# el servicio (son secretas o dependen de tu cuenta: APP_KEY, APP_URL, DB_URL).
+services:
+  - type: web
+    name: proyecto
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: UNEXO
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: APP_LOCALE
+        value: es
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+      # Neon: pega aqui la "connection string" completa
+      # (postgresql://usuario:clave@ep-xxxx.neon.tech/neondb?sslmode=require).
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: RUN_MIGRATIONS
+        value: "true"
+      # DEMO: la API del CRM (catalogo y matriculas) queda abierta, sin token.
+      # Antes de produccion real: cambiar a "true" y generar el token con
+      # "php artisan crm:token".
+      - key: CRM_API_REQUIERE_TOKEN
+        value: "false"
+      # Correo (aviso de matricula y "¿Olvidaste tu contraseña?"). Con Gmail:
+      # MAIL_USERNAME y MAIL_FROM_ADDRESS = el correo; MAIL_PASSWORD = la
+      # "contraseña de aplicacion" de 16 letras (no la contraseña normal).
+      # Otro proveedor: cambiar MAIL_HOST y MAIL_PORT por los suyos.
+      - key: MAIL_MAILER
+        value: smtp
+      - key: MAIL_HOST
+        value: smtp.gmail.com
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: UNEXO
