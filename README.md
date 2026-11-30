@@ -1,58 +1,117 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIS-UNEXO: Sistema de información web para la gestión académica de UNEXO
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Proyecto #2 de la materia INF513 – Tecnología Web, UAGRM – FICCT.
+Docente: M. Sc. Evans Balcázar Veizaga · Grupo 06 (grupo06sc) · Gestión 2026-2
 
-## About Laravel
+**Integrantes:** Franco Martinez Andres · Fuentes Daniela Alejandra · Sibaute Manrrique Juan
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Descripción
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Sistema web para gestionar programas, módulos, cohortes, grupos, matrículas, notas y pagos de la formación continua de UNEXO. Incluye inscripción y pago en línea con Stripe (modo de prueba) e integración con el CRM de ventas mediante una API REST.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Arquitectura de tres capas
 
-## Learning Laravel
+| Capa | Tecnología | Ubicación en el código |
+|---|---|---|
+| Presentación | React 19 + TypeScript + Vite (SPA) | `frontend/` |
+| Lógica de negocio | Laravel 13, API REST `/api/v1`, Sanctum | `routes/api/`, `app/Http/Controllers/Api/V1/`, `app/Actions/`, `app/Services/` |
+| Persistencia | PostgreSQL | `database/migrations/`, `db_grupo06sc.sql` |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+La SPA consume la API con tokens Bearer de Sanctum. El CRM usa la misma API con tokens por permiso.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Funcionalidades
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- Usuarios y roles (RBAC): administrador, docente y estudiante. El menú cambia según los permisos del rol, definidos en `config/acceso.php`.
+- Catálogo de programas y módulos, y oferta académica.
+- Planificación de cohortes, que genera un grupo por módulo, con docente, horario y enlace de Meet, y detección de cruces de horario.
+- Matrículas con control de cupos, registro de notas y la sección "Mis cursos" para estudiantes.
+- Pagos en línea con Stripe Checkout (modo de prueba), métodos de pago, pagos únicos y planes en cuotas.
+- Bitácora de auditoría de accesos.
+- Panel de estadísticas, búsqueda global en la cabecera y contador de visitas en el pie de página.
+- Temas Niños, Jóvenes y Adultos; modo día, noche o automático; tamaño de letra y alto contraste.
+- Validaciones en cliente y servidor, con mensajes en español.
+- Integración con el CRM mediante `GET /api/v1/catalogo` y `POST /api/v1/matriculas`.
 
-## Agentic Development
+## Tecnologías
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- **Backend:** PHP 8.3 o superior, Laravel 13, Laravel Sanctum, Stripe
+- **Frontend:** React 19, React Router 7, Axios, TypeScript, Vite
+- **Base de datos:** PostgreSQL
+- **Pruebas:** PHPUnit
 
-```bash
-composer require laravel/boost --dev
+## Estructura principal
 
-php artisan boost:install
+```
+frontend/                      SPA en React (src/ organizado por funcionalidad)
+app/Http/Controllers/Api/V1/   Controladores de la API
+app/Actions/                   Reglas de negocio que afectan varias tablas
+app/Services/                  Pasarela de pago y procesador de pagos
+app/Models/                    Modelos Eloquent
+config/acceso.php              Matriz de acceso por rol
+routes/api.php, routes/api/    Rutas de la API
+database/migrations/           Migraciones
+database/seeders/              Datos iniciales y usuarios de prueba
+tests/                         Pruebas PHPUnit
+db_grupo06sc.sql               Volcado de la base de datos
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Instalación local
 
-## Contributing
+Requisitos: PHP 8.3 o superior, Composer, Node.js 22 o superior y PostgreSQL.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+git clone https://github.com/DanielaFuentes26/inf513-proyecto2.git
+cd inf513-proyecto2
 
-## Code of Conduct
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Configura en `.env` la conexión a PostgreSQL y las claves de prueba de Stripe. Luego:
 
-## Security Vulnerabilities
+```bash
+php artisan migrate --seed
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+npm install
+php artisan serve     # en una terminal
+npm run dev           # en otra terminal, para el frontend
+```
 
-## License
+Para compilar el frontend de producción usa `npm run build`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Pruebas
+
+```bash
+php artisan test
+```
+
+## Usuarios de prueba
+
+Creados por el seeder. Solo para el entorno de prueba.
+
+| Rol | Correo | Documento | Contraseña |
+|---|---|---|---|
+| Administrador | admin@unexo.test | 10000001 | password |
+| Docente | docente@unexo.test | 10000002 | password |
+| Estudiante | estudiante@unexo.test | 10000003 | password |
+
+Para pagar en Stripe (modo de prueba) usa la tarjeta `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC.
+
+## API para el CRM
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/v1/catalogo` | Programas y módulos abiertos, con sus cohortes y grupos |
+| POST | `/api/v1/matriculas` | Crea la matrícula de un lead del CRM |
+
+Para generar el token del CRM usa `php artisan crm:token`. En producción activa `CRM_API_REQUIERE_TOKEN=true`. La documentación completa está en `API_CRM.md`.
+
+## Despliegue
+
+- Aplicación: https://www.tecnoweb.org.bo/inf513/grupo06sc/proyecto2
+- Base de datos: PostgreSQL en `db.tecnoweb.org.bo`, esquema `db_grupo06sc`
+
+## Documentación técnica
+
+La documentación técnica completa (requisitos, casos de uso, análisis, diseño, base de datos y anexos) está en el archivo `Documentacion_Tecnica_INF513-P2_grupo06sc.docx`, incluido en el tarball de entrega.
