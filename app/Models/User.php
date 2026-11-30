@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -15,6 +16,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable([
+    'rol_id',
     'name',
     'apellidos',
     'documento',
@@ -40,6 +42,9 @@ class User extends Authenticatable
 
     public const ROL_ESTUDIANTE = 'estudiante';
 
+    /** @var array<int, string>|null Permisos ya consultados en esta peticion. */
+    protected ?array $clavesPermisoCache = null;
+
     protected function casts(): array
     {
         return [
@@ -57,10 +62,10 @@ class User extends Authenticatable
     |--------------------------------------------------------------------------
     */
 
-    /** N:M con roles a traves de rol_user. Un usuario puede ser docente Y estudiante. */
-    public function roles(): BelongsToMany
+    /** Rol 1 ---- 0..* User: cada usuario tiene un solo rol (users.rol_id). */
+    public function rol(): BelongsTo
     {
-        return $this->belongsToMany(Rol::class, 'rol_user', 'user_id', 'rol_id');
+        return $this->belongsTo(Rol::class);
     }
 
     /**
@@ -95,12 +100,7 @@ class User extends Authenticatable
 
     public function tieneRol(string $rol): bool
     {
-        // relationLoaded evita una consulta extra si los roles ya vinieron con with().
-        if ($this->relationLoaded('roles')) {
-            return $this->roles->contains('nombre', $rol);
-        }
-
-        return $this->roles()->where('nombre', $rol)->exists();
+        return $this->rol?->nombre === $rol;
     }
 
     public function tieneAlgunRol(array $roles): bool
@@ -112,6 +112,35 @@ class User extends Authenticatable
         }
 
         return false;
+    }
+
+    /**
+     * Claves de permiso del rol del usuario (matriz RBAC).
+     *
+     * @return array<int, string>
+     */
+    public function clavesPermiso(): array
+    {
+        return $this->clavesPermisoCache ??= self::permisosDelRol($this->rol?->nombre);
+    }
+
+    /**
+     * Matriz de acceso definida en config/acceso.php.
+     *
+     * @return array<int, string>
+     */
+    public static function permisosDelRol(?string $rol): array
+    {
+        $asignados = $rol === null ? [] : config("acceso.roles.{$rol}", []);
+        $claves = $asignados === '*' ? array_keys(config('acceso.permisos')) : $asignados;
+        sort($claves);
+
+        return $claves;
+    }
+
+    public function tienePermiso(string $clave): bool
+    {
+        return in_array($clave, $this->clavesPermiso(), true);
     }
 
     public function esAdministrador(): bool
@@ -153,7 +182,7 @@ class User extends Authenticatable
 
     public function scopeConRol(Builder $query, string $rol): void
     {
-        $query->whereHas('roles', fn (Builder $q) => $q->where('nombre', $rol));
+        $query->whereHas('rol', fn (Builder $q) => $q->where('nombre', $rol));
     }
 
     /**

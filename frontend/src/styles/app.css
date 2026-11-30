@@ -1,0 +1,295 @@
+/*
+|--------------------------------------------------------------------------
+| Temas y accesibilidad sobre el diseno de UNEXO (public/css/unexo.css)
+|--------------------------------------------------------------------------
+| El diseno es el de siempre: Bootstrap 5 + unexo.css. Aqui solo se
+| redefinen sus variables segun las preferencias del usuario:
+|
+|   data-tema      = adultos (diseno original) | jovenes | ninos
+|   data-modo      = claro | oscuro            (dia / noche)
+|   data-contraste = normal | alto             (accesibilidad WCAG)
+|   font-size del <html> en %                  (escalado tipografico)
+*/
+
+/* ---------- Jovenes: mas vibrante ---------- */
+[data-tema='jovenes'] {
+    --navy: #2a1557;
+    --navy-2: #351c6e;
+    --navy-3: #43248a;
+    --azul: #6d28d9;
+    --azul-2: #5b21b6;
+    --turquesa: #db2777;
+    --turquesa-texto: #be185d;
+    --enlace: #7c3aed;
+    --navy-suave: #efe9fd;
+    --turquesa-suave: #fdecf4;
+    --radio: 22px;
+    --halo: 0 0 0 3px rgba(219, 39, 119, 0.3);
+    --bs-primary: #2a1557;
+    --bs-primary-rgb: 42, 21, 87;
+    --bs-link-color: #7c3aed;
+}
+
+/* ---------- Ninos: calido, redondeado y con letra amable ---------- */
+[data-tema='ninos'] {
+    --navy: #0b5c58;
+    --navy-2: #0e6e69;
+    --navy-3: #128079;
+    --azul: #e4572e;
+    --azul-2: #c8451f;
+    --turquesa: #f2a900;
+    --turquesa-texto: #9c6500;
+    --enlace: #0b7a75;
+    --fondo: #fff8e7;
+    --navy-suave: #e3f4f2;
+    --turquesa-suave: #fff1cc;
+    --radio: 26px;
+    --radio-chico: 14px;
+    --halo: 0 0 0 3px rgba(242, 169, 0, 0.35);
+    --bs-primary: #0b5c58;
+    --bs-primary-rgb: 11, 92, 88;
+    --bs-link-color: #0b7a75;
+    --bs-body-font-family: 'Nunito', 'Plus Jakarta Sans', Arial, sans-serif;
+}
+
+[data-tema='ninos'] h1,
+[data-tema='ninos'] h2,
+[data-tema='ninos'] h3,
+[data-tema='ninos'] h4,
+[data-tema='ninos'] h5 {
+    font-family: 'Nunito', 'Plus Jakarta Sans', Arial, sans-serif;
+    font-weight: 800;
+}
+
+/* ---------- Modo noche (cualquier tema) ---------- */
+[data-modo='oscuro'] {
+    --fondo: #0d1520;
+    --linea: #24334a;
+    --linea-2: #34465f;
+    --texto: #e6ebf2;
+    --texto-2: #a3b0c2;
+    --navy-suave: #17253a;
+    --turquesa-suave: #12302f;
+    --rojo-suave: #3a1719;
+    --bs-body-color: #e6ebf2;
+    --bs-body-bg: #0d1520;
+    --bs-border-color: #24334a;
+    --superficie: #152131;
+}
+
+[data-modo='oscuro'] body {
+    background: var(--fondo);
+}
+
+[data-modo='oscuro'] h1,
+[data-modo='oscuro'] h2,
+[data-modo='oscuro'] h3,
+[data-modo='oscuro'] h4,
+[data-modo='oscuro'] h5,
+[data-modo='oscuro'] h6,
+[data-modo='oscuro'] .text-unexo {
+    color: #e6ebf2 !important;
+}
+
+[data-modo='oscuro'] .superior,
+[data-modo='oscuro'] .card,
+[data-modo='oscuro'] .table-responsive,
+[data-modo='oscuro'] .list-group-item,
+[data-modo='oscuro'] .acceso,
+[data-modo='oscuro'] .modal-content,
+[data-modo='oscuro'] .dropdown-menu,
+[data-modo='oscuro'] .panel-preferencias,
+[data-modo='oscuro'] .buscador-resultados {
+    background-color: var(--superficie) !important;
+    color: var(--texto);
+    border-color: var(--linea) !important;
+}
+
+[data-modo='oscuro'] .table {
+    --bs-table-bg: var(--superficie);
+    --bs-table-color: var(--texto);
+    --bs-table-hover-bg: #1c2b40;
+    --bs-table-hover-color: var(--texto);
+}
+
+[data-modo='oscuro'] .table-light {
+    --bs-table-bg: #1a283b;
+    --bs-table-color: var(--texto-2);
+}
+
+[data-modo='oscuro'] .form-control,
+[data-modo='oscuro'] .form-select,
+[data-modo='oscuro'] .btn-menu,
+[data-modo='oscuro'] .btn-accion,
+[data-modo='oscuro'] .nav-pills .nav-link {
+    background-color: #0f1a28;
+    color: var(--texto);
+    border-color: var(--linea-2);
+}
+
+[data-modo='oscuro'] .btn-outline-secondary,
+[data-modo='oscuro'] .btn-salir {
+    --bs-btn-bg: transparent;
+    --bs-btn-color: var(--texto);
+}
+
+[data-modo='oscuro'] .text-bg-light,
+[data-modo='oscuro'] .text-bg-secondary,
+[data-modo='oscuro'] .alert-secondary,
+[data-modo='oscuro'] .alert-info,
+[data-modo='oscuro'] .avatar {
+    background-color: #1c2b40 !important;
+    color: var(--texto) !important;
+}
+
+[data-modo='oscuro'] .superior .migas .actual,
+[data-modo='oscuro'] a:hover {
+    color: #fff;
+}
+
+[data-modo='oscuro'] .logo-nexo .ne {
+    color: #fff;
+}
+
+/* ---------- Alto contraste (se suma a cualquier tema y modo) ---------- */
+[data-contraste='alto'] {
+    --navy: #000;
+    --navy-2: #000;
+    --navy-3: #111;
+    --azul: #0000b3;
+    --azul-2: #000080;
+    --turquesa: #005a5e;
+    --turquesa-texto: #004448;
+    --enlace: #0000b3;
+    --texto: #000;
+    --texto-2: #1a1a1a;
+    --linea: #000;
+    --linea-2: #000;
+    --fondo: #fff;
+    --bs-body-color: #000;
+    --bs-body-bg: #fff;
+    --bs-border-color: #000;
+}
+
+[data-contraste='alto'] body {
+    background: #fff;
+}
+
+[data-contraste='alto'] a {
+    text-decoration: underline;
+}
+
+[data-contraste='alto'][data-modo='oscuro'] {
+    --texto: #fff;
+    --texto-2: #f0f0f0;
+    --linea: #fff;
+    --linea-2: #fff;
+    --fondo: #000;
+    --superficie: #000;
+    --enlace: #ffff00;
+    --bs-body-color: #fff;
+    --bs-body-bg: #000;
+}
+
+[data-contraste='alto'][data-modo='oscuro'] body {
+    background: #000;
+}
+
+/* Foco siempre visible para navegar con teclado. */
+:focus-visible {
+    outline: 3px solid var(--turquesa);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* ---------- Piezas nuevas del encabezado, con el estilo de UNEXO ---------- */
+.buscador {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+}
+
+.buscador .form-control {
+    border-radius: 50rem;
+    padding-left: 2.2rem;
+}
+
+.buscador > .bi-search {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--texto-2);
+    pointer-events: none;
+}
+
+.buscador-resultados {
+    position: absolute;
+    z-index: 1060;
+    top: calc(100% + 0.35rem);
+    left: 0;
+    right: 0;
+    max-height: 420px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio-chico);
+    box-shadow: var(--sombra-alta);
+    padding: 0.35rem 0;
+}
+
+.buscador-resultados .grupo-titulo {
+    padding: 0.35rem 0.9rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--texto-2);
+}
+
+.buscador-resultados .opcion {
+    display: block;
+    padding: 0.45rem 0.9rem;
+    color: var(--texto);
+    cursor: pointer;
+}
+
+.buscador-resultados .opcion small {
+    display: block;
+    color: var(--texto-2);
+}
+
+.buscador-resultados .opcion.activa,
+.buscador-resultados .opcion:hover {
+    background: var(--turquesa-suave);
+    text-decoration: none;
+}
+
+.panel-preferencias {
+    position: absolute;
+    z-index: 1060;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    width: 320px;
+    max-width: calc(100vw - 2rem);
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra-alta);
+    padding: 1rem;
+}
+
+.panel-preferencias .btn-group .btn {
+    font-size: 0.85rem;
+}
+
+/* Contador de visitas en el pie. */
+.pie .visitas {
+    white-space: nowrap;
+}

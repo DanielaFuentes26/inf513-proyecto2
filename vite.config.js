@@ -1,21 +1,26 @@
+import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
-import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
 
+/*
+ * Capa 1 (presentacion): la SPA de React vive en frontend/src.
+ * El diseno es Bootstrap 5 + public/css/unexo.css (cargados en spa.blade.php).
+ * Laravel sirve el resultado compilado (public/build); los datos llegan por la API REST.
+ */
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            input: ['frontend/src/main.tsx'],
             refresh: true,
-            fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
-            ],
         }),
-        tailwindcss(),
+        react(),
     ],
+    resolve: {
+        alias: {
+            '@': fileURLToPath(new URL('./frontend/src', import.meta.url)),
+        },
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

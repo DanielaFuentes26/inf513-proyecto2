@@ -26,7 +26,5 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
-# Configuración local de Claude
-.claude/
-CLAUDE.md
-.mcp.json
+# Documentacion de trabajo del grupo (no va al repositorio)
+/docs-t/

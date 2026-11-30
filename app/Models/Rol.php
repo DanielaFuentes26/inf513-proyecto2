@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['nombre', 'descripcion'])]
 class Rol extends Model
@@ -12,9 +12,20 @@ class Rol extends Model
     /** Sin esto Laravel buscaria la tabla 'rols'. */
     protected $table = 'roles';
 
-    public function usuarios(): BelongsToMany
+    /** Rol 1 ---- 0..* User. */
+    public function usuarios(): HasMany
     {
-        return $this->belongsToMany(User::class, 'rol_user', 'rol_id', 'user_id');
+        return $this->hasMany(User::class);
+    }
+
+    /**
+     * Permisos de este rol segun config/acceso.php.
+     *
+     * @return array<int, string>
+     */
+    public function clavesPermiso(): array
+    {
+        return User::permisosDelRol($this->nombre);
     }
 
     public function etiqueta(): string

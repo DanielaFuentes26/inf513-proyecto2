@@ -28,6 +28,8 @@ use Throwable;
  */
 class InscribirEstudiante
 {
+    public function __construct(private DetectarChoqueHorarioEstudiante $choqueHorario = new DetectarChoqueHorarioEstudiante) {}
+
     /**
      * @param  array  $persona  documento, y si es nueva: name, apellidos, email, telefono
      * @param  Collection<int, Grupo>  $grupos
@@ -43,9 +45,11 @@ class InscribirEstudiante
             throw new ReglaDeNegocioException('No hay grupos en los que inscribir.');
         }
 
-        // RN 4.7: el mismo lead del CRM no se procesa dos veces.
-        if ($crmLeadId !== null && Matricula::where('crm_lead_id', $crmLeadId)->exists()) {
-            throw new ReglaDeNegocioException("El lead {$crmLeadId} del CRM ya fue procesado.");
+        // RN 4.7: el mismo lead no se inscribe dos veces en el MISMO curso
+        // (reintento del CRM). Si puede inscribirse en otros programas o
+        // modulos distintos: la clave es lead + grupo, como el indice unico.
+        if ($crmLeadId !== null && Matricula::where('crm_lead_id', $crmLeadId)->whereIn('grupo_id', $grupos->pluck('id'))->exists()) {
+            throw new ReglaDeNegocioException("El lead {$crmLeadId} del CRM ya está inscrito en ese curso.");
         }
 
         $resultado = $this->inscribir($persona, $grupos, $origen, $crmLeadId);
@@ -58,6 +62,33 @@ class InscribirEstudiante
         );
 
         return $resultado;
+    }
+
+    /**
+     * Revisa SIN guardar nada si la persona puede inscribirse en esos grupos
+     * (las mismas reglas que ejecutar). Se usa antes de cobrar en linea, para
+     * no cobrar una inscripcion que despues seria rechazada.
+     *
+     * @param  Collection<int, Grupo>  $grupos
+     * @return string|null Motivo del rechazo, o null si se puede inscribir.
+     */
+    public function verificar(User $usuario, Collection $grupos): ?string
+    {
+        if ($grupos->isEmpty()) {
+            return 'No hay grupos en los que inscribir.';
+        }
+
+        $rolActual = $usuario->rol?->nombre;
+        if ($rolActual !== null && $rolActual !== User::ROL_ESTUDIANTE) {
+            return "Tu cuenta tiene el rol {$rolActual}: solo un estudiante puede inscribirse.";
+        }
+
+        $problemas = $grupos
+            ->map(fn (Grupo $grupo) => $this->motivoRechazo($usuario, Grupo::with('modulo')->findOrFail($grupo->id), $grupos->pluck('id')->all()))
+            ->filter()
+            ->all();
+
+        return $problemas === [] ? null : 'No se puede realizar la inscripción. '.implode(' ', $problemas);
     }
 
     /**
@@ -79,7 +110,7 @@ class InscribirEstudiante
                 // no superen juntas el cupo maximo.
                 $grupo = Grupo::with('modulo')->lockForUpdate()->findOrFail($grupo->id);
 
-                if ($error = $this->motivoRechazo($usuario, $grupo)) {
+                if ($error = $this->motivoRechazo($usuario, $grupo, $grupos->pluck('id')->all())) {
                     $problemas[] = $error;
 
                     continue;
@@ -158,7 +189,7 @@ class InscribirEstudiante
      */
     private function asegurarRolEstudiante(User $usuario): void
     {
-        $rolActual = $usuario->roles()->value('nombre');
+        $rolActual = $usuario->rol?->nombre;
 
         if ($rolActual === User::ROL_ESTUDIANTE) {
             return;
@@ -170,7 +201,8 @@ class InscribirEstudiante
             );
         }
 
-        $usuario->roles()->sync([Rol::where('nombre', User::ROL_ESTUDIANTE)->firstOrFail()->id]);
+        $usuario->update(['rol_id' => Rol::where('nombre', User::ROL_ESTUDIANTE)->firstOrFail()->id]);
+        $usuario->unsetRelation('rol');
     }
 
     /**
@@ -193,8 +225,12 @@ class InscribirEstudiante
         return true;
     }
 
-    /** Devuelve por que no se puede inscribir en el grupo, o null si se puede. */
-    private function motivoRechazo(User $usuario, Grupo $grupo): ?string
+    /**
+     * Devuelve por que no se puede inscribir en el grupo, o null si se puede.
+     *
+     * @param  array<int, int>  $gruposDeLaSolicitud  No se comparan entre si (una cohorte entra completa).
+     */
+    private function motivoRechazo(User $usuario, Grupo $grupo, array $gruposDeLaSolicitud): ?string
     {
         $nombre = $grupo->nombre_completo;
 
@@ -211,6 +247,12 @@ class InscribirEstudiante
         // RN 4.3
         if (! $grupo->tieneEspacio()) {
             return "{$nombre} ya alcanzó su cupo máximo de {$grupo->cupo_maximo}.";
+        }
+
+        // RN 4.9: puede cursar varios cursos a la vez, pero no en el mismo horario.
+        $choques = $this->choqueHorario->ejecutar($usuario->id, $grupo, $gruposDeLaSolicitud);
+        if ($choques->isNotEmpty()) {
+            return $this->choqueHorario->mensaje($grupo, $choques);
         }
 
         return null;
